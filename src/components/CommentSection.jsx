@@ -1,9 +1,12 @@
 import CommentForm from './CommentForm.jsx'
+import { Link } from 'react-router'
 
-function CommentSection({ comments, onAddComment }) {
+function CommentSection({ comments, onAddComment, user, returnTo }) {
   return (
     <div className="comment-section">
-      <CommentForm onAddComment={onAddComment} />
+      {user
+        ? <CommentForm onAddComment={onAddComment} username={user.username} />
+        : <p className="comment-login-prompt">Want to leave a note? <Link to="/login" state={{ from: returnTo }}>Log in</Link> to join the conversation.</p>}
       {comments.length === 0 ? (
         <p className="empty-comments">No comments yet. Be the first to comment!</p>
       ) : (

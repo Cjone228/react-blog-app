@@ -11,6 +11,16 @@ npm run dev
 
 Open the local URL printed by Vite. To create a production build, run `npm run build`. To check the code, run `npm run lint`.
 
+## Login demo
+
+The login flow is a frontend-only demonstration: enter any username and a password
+of at least 8 characters. The signed-in username is stored in browser local storage
+so it persists across reloads. There is no backend credential check, so this demo
+must not be used to protect real accounts or sensitive data.
+
+The landing page is `/`, the protected blog index is `/blog`, and individual posts
+remain publicly readable. Only signed-in visitors can submit comments.
+
 ## Project structure
 
 - `src/components/` contains the header, blog post, comment section, and footer.

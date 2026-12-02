@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useLocation, useParams } from 'react-router'
 import CommentSection from './CommentSection.jsx'
 import { API_BASE_URL, fetchJson } from '../api.js'
+import { useAuth } from '../useAuth.js'
 
 function IndividualPostPage() {
   const { postId } = useParams()
+  const location = useLocation()
+  const { user } = useAuth()
   const [post, setPost] = useState(null)
-  const [user, setUser] = useState(null)
+  const [author, setAuthor] = useState(null)
   const [comments, setComments] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -20,7 +23,7 @@ function IndividualPostPage() {
       setError('')
       setNotFound(false)
       setPost(null)
-      setUser(null)
+      setAuthor(null)
       setComments([])
 
       try {
@@ -38,7 +41,7 @@ function IndividualPostPage() {
           throw new Error('Comments could not be loaded. Please try again.')
         }
         setPost(postData)
-        setUser(userData)
+        setAuthor(userData)
         setComments(commentData)
       } catch (requestError) {
         if (requestError.name !== 'AbortError') {
@@ -63,25 +66,25 @@ function IndividualPostPage() {
   }
 
   if (loading) return <p className="loading-message" role="status">Loading post…</p>
-  if (error) return <p className="error-message" role="alert">{error} <Link to="/">View all posts</Link></p>
+  if (error) return <p className="error-message" role="alert">{error} <Link to="/blog">View all posts</Link></p>
   if (notFound || !post) {
-    return <p className="not-found">That post could not be found. <Link to="/">View all posts</Link></p>
+    return <p className="not-found">That post could not be found. <Link to="/blog">View all posts</Link></p>
   }
 
   return (
     <article className="post-detail">
-      <Link className="back-link" to="/">← All posts</Link>
+      <Link className="back-link" to="/blog">← All posts</Link>
       <h1>{post.title}</h1>
       <p className="blog-post__details">
-        <span><strong>By:</strong> {user?.name || 'Unknown author'}</span>
-        {user?.email && <span><strong>Email:</strong> <a href={`mailto:${user.email}`}>{user.email}</a></span>}
+        <span><strong>By:</strong> {author?.name || 'Unknown author'}</span>
+        {author?.email && <span><strong>Email:</strong> <a href={`mailto:${author.email}`}>{author.email}</a></span>}
       </p>
       <div className="post-detail__content">
         <p>{post.body}</p>
       </div>
       <section className="comments-section" aria-labelledby="comments-title">
         <h2 id="comments-title">Comments</h2>
-        <CommentSection comments={comments} onAddComment={addComment} />
+        <CommentSection comments={comments} onAddComment={addComment} user={user} returnTo={location} />
       </section>
     </article>
   )

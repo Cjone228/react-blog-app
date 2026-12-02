@@ -1,25 +1,22 @@
 import { useState } from 'react'
 
-function CommentForm({ onAddComment }) {
-  const [name, setName] = useState('')
+function CommentForm({ onAddComment, username }) {
   const [body, setBody] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
 
   async function handleSubmit(event) {
     event.preventDefault()
-    const trimmedName = name.trim()
     const trimmedBody = body.trim()
-    if (!trimmedName || !trimmedBody) {
-      setError('Enter your name and a comment before posting.')
+    if (!trimmedBody) {
+      setError('Enter a comment before posting.')
       return
     }
 
     setSubmitting(true)
     setError('')
     try {
-      await onAddComment({ name: trimmedName, body: trimmedBody })
-      setName('')
+      await onAddComment({ name: username, body: trimmedBody })
       setBody('')
     } catch (requestError) {
       setError(requestError.message || 'Your comment could not be posted. Please try again.')
@@ -30,16 +27,7 @@ function CommentForm({ onAddComment }) {
 
   return (
     <form className="comment-form" onSubmit={handleSubmit}>
-      <label htmlFor="comment-name">Name</label>
-      <input
-        id="comment-name"
-        name="name"
-        autoComplete="name"
-        maxLength={80}
-        value={name}
-        onChange={(event) => setName(event.target.value)}
-        required
-      />
+      <p className="comment-form__identity">Commenting as <strong>{username}</strong></p>
       <label htmlFor="comment-text">Comment</label>
       <textarea
         id="comment-text"
